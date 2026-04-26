@@ -15,4 +15,8 @@
 # -----------------------------------------------------------------------------
 # VARIABLES
 # -----------------------------------------------------------------------------
+# The purpose of using variables within our makefile allows for a modular updates to our code
+# so I can make updates to change compiler/flags within one place
 
+CC  =  gcc
+# CC = the compiler I am using
