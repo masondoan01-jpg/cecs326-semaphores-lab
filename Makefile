@@ -18,4 +18,8 @@ CC   =   gcc
 CFLAGS  =  -Wall -g
 LIBS = -lrt -pthread
 
-# 
+# Main Target : will build all four .c executables
+all: game barbarian wizard rogue
+
+#game launcher : launch creates forks and executes the three character processess
+game: game.c dungeon.o
