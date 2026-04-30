@@ -33,16 +33,28 @@ all: game barbarian wizard rogue
 # dungeon.o is listed after game.c because compile order matters
 # dungeon.o depends on our code, not the other way around.
 game: game.c dungeon.o
-  $(CC) $(CFLAGS) game.c dungeon.o -o game $(LIBS)  
+  $(CC) game.c dungeon.o -o game $(CFLAGS) $(LIBS)  
 
 # barbarian: character process for barbarian
 babarian: barbarian.c
-  $(CC) $(CFLAGS) barbarian.c -o barbarian $(LIBS) 
-
-# wizard: character process for wizard
-wizard: wizard.c
-   $(CC) $(CFLAGS) wizard.c -o wizard $(LIBS)
+  $(CC) barbarian.c -o barbarian $(CFLAGS) $(LIBS) 
 
 # rogue: character process for rogue
 rogue: rogue.c
-  $(CC) $(CFLAGS) rogue.c -o rogue $(LIBS)
+  $(CC) rogue.c -o rogue $(CFLAGS) $(LIBS)
+
+# wizard: character process for wizard
+wizard: wizard.c
+   $(CC) wizard.c -o wizard $(CFLAGS) $(LIBS)
+
+# Notes/Comments: These character make blocks look very similar in structure
+# 1. I have compiler gcc runs first 
+# 2. Source and Object files run 
+# 3. CFLAGS comes early to filter and catch any errors immediately gcc will seek what symbols need resolve
+# 4. Libraries must come last to recheck and resolve!
+
+
+# clean: removes all compiled executable to 
+# guarantee clean build 
+clean:
+rm -f game barbarian rogue wizard
