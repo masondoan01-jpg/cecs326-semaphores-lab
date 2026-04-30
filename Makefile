@@ -42,7 +42,7 @@ wizard: wizard.c $(DEPS)
  
 # rogue: character process for rogue
 rogue: rogue.c $(DEPS)
-	$(CC) rogue.c -o rogue $(CFLAGS) $(LIBS
+	$(CC) rogue.c -o rogue $(CFLAGS) $(LIBS)
 
 # Notes on compile command order:
 # 1. $(CC)           - my compiler gcc runs first
