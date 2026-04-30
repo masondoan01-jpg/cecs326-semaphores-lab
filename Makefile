@@ -17,10 +17,10 @@
 #           -lrt: required for shared memory (shm_open, shm_unlink)
 #           -pthread: required for semaphores (sem_open, sem_wait, etc.)
 # DEPS    : header files that ALL source files depend on. If either header changes, everything gets recompiled.
-CC   	= gcc
-CFLAGS  = -Wall -g
-LIBS 	= -lrt -pthread
-DEPS 	= dungeon_info.h dungeon_settings.h
+CC     = gcc
+CFLAGS = -Wall -g
+LIBS   = -lrt -pthread
+DEPS   = dungeon_info.h dungeon_settings.h
 
 # Main Target : will build all four .c executables
 all: game barbarian wizard rogue
@@ -38,7 +38,7 @@ barbarian: barbarian.c $(DEPS)
 	$(CC) barbarian.c -o barbarian $(CFLAGS) $(LIBS)
  
 # wizard: character process for wizard
-# decodes ceasar cipher spells and holds lever 2
+# decodes caesar cipher spells and holds lever 2
 wizard: wizard.c $(DEPS)
 	$(CC) wizard.c -o wizard $(CFLAGS) $(LIBS)
  
