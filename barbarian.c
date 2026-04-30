@@ -30,3 +30,11 @@
                             /*   sem_post(), and sem_close()                                       */
 #include "dungeon_info.h"   /* our dep - Dungeon struct definition and shared memory/semaphore names */
 #include "dungeon_settings.h" /* our dep - constants like DUNGEON_SIGNAL, SEMAPHORE_SIGNAL, timings */
+
+/* Globals */
+/* signal handlers will need to handle them */
+struct Dungeon *dungeon; /* allows us to do dungeon->enemy.health, global pointer to shared Dungeon struct */
+                         /* global so signal handlers can access shared memory once signal arrives         */
+sem_t *lever_one;        /* allows us to sem_wait(lever_one), global pointer to lever one semaphore        */
+                         /* global so handle_semaphore_signal can call sem_wait() and sem_post() on it     */
+
