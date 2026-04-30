@@ -38,3 +38,9 @@ struct Dungeon *dungeon; /* allows us to do dungeon->enemy.health, global pointe
 sem_t *lever_one;        /* allows us to sem_wait(lever_one), global pointer to lever one semaphore        */
                          /* global so handle_semaphore_signal can call sem_wait() and sem_post() on it     */
 
+/* This function handles barbarian combat within the dungeon. It runs every combat round triggered by SIGUSR1*/
+handler_dungeon_signal (int signum){
+    dungeon-> barbarian.attack = dungeon-> enemy.health;
+
+/* This function handles
+handler_semaphore_signal 
