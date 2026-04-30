@@ -29,13 +29,20 @@ DEPS = dungeon_info.h dungeon_settings.h
 all: game barbarian wizard rogue
 
 #game launcher : launch creates forks and executes the three character processess
+# Depends on game.c, dungeon.o, and both header files.
+# dungeon.o is listed after game.c because compile order matters
+# dungeon.o depends on our code, not the other way around.
 game: game.c dungeon.o
+  $(CC) $(CFLAGS) game.c dungeon.o -o game $(LIBS)  
 
 # barbarian: character process for barbarian
 babarian: barbarian.c
+  $(CC) $(CFLAGS) barbarian.c -o barbarian $(LIBS) 
 
 # wizard: character process for wizard
 wizard: wizard.c
+   $(CC) $(CFLAGS) wizard.c -o wizard $(LIBS)
 
 # rogue: character process for rogue
 rogue: rogue.c
+  $(CC) $(CFLAGS) rogue.c -o rogue $(LIBS)
