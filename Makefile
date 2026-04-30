@@ -11,21 +11,21 @@
 #
 # CC      : the compiler I am using
 # CFLAGS  : compiler checks/flags every step of compilation 
-#            -Wall: enables all common warnings which is great for catchin early bugs 
-#            -g: enables symbols for debugging (gbd access)
+#            -Wall: enables all common warnings which is great for catching early bugs 
+#            -g: enables symbols for debugging (gdb access)
 # LIBS    : libraries needed at the end of compilation
 #           -lrt: required for shared memory (shm_open, shm_unlink)
 #           -pthread: required for semaphores (sem_open, sem_wait, etc.)
 # DEPS    : header files that ALL source files depend on. If either header changes, everything gets recompiled.
-CC   =   gcc
-CFLAGS  =  -Wall -g
-LIBS = -lrt -pthread
-DEPS = dungeon_info.h dungeon_settings.h
+CC   	= gcc
+CFLAGS  = -Wall -g
+LIBS 	= -lrt -pthread
+DEPS 	= dungeon_info.h dungeon_settings.h
 
 # Main Target : will build all four .c executables
 all: game barbarian wizard rogue
 
-#game launcher : launch creates forks and executes the three character processess
+#game launcher : launch creates forks and executes the three character processes
 # Depends on game.c, dungeon.o, and both header files.
 # dungeon.o is listed after game.c because compile order matters
 # dungeon.o depends on our code, not the other way around.
@@ -33,14 +33,17 @@ game: game.c dungeon.o $(DEPS)
 	$(CC) game.c dungeon.o -o game $(CFLAGS) $(LIBS)
 
 # barbarian: character process for barbarian
+# attacks enemies and holds lever 1 within the treasure room
 barbarian: barbarian.c $(DEPS)
 	$(CC) barbarian.c -o barbarian $(CFLAGS) $(LIBS)
  
 # wizard: character process for wizard
+# decodes ceasar cipher spells and holds lever 2
 wizard: wizard.c $(DEPS)
 	$(CC) wizard.c -o wizard $(CFLAGS) $(LIBS)
  
 # rogue: character process for rogue
+# picks locks with binary search and collects the treasure
 rogue: rogue.c $(DEPS)
 	$(CC) rogue.c -o rogue $(CFLAGS) $(LIBS)
 
