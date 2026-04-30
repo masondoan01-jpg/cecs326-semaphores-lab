@@ -19,3 +19,14 @@
  *   2. SEMAPHORE_SIGNAL (SIGUSR2) - holds lever one until Rogue collects treasure
  * Process loops until dungeon->running is false, then cleans up and exits.
  */
+#include <stdio.h>          /* standard input/output - enables printf()                            */
+#include <stdlib.h>         /* standard library - enables exit()                                   */
+#include <unistd.h>         /* Unix standard library - enables usleep() and pid_t                  */
+#include <signal.h>         /* enables sigaction(), sigemptyset(), and constants like SIGUSR1      */
+#include <sys/mman.h>       /* shared memory access - enables mmap() and munmap()                  */
+#include <sys/stat.h>       /* permission mode constants that shm_open() relies on                 */
+#include <fcntl.h>          /* provides O_RDWR flag used in shm_open() for read/write access       */
+#include <semaphore.h>      /* provides sem_t, sem_open(), sem_wait(),                             */
+                            /*   sem_post(), and sem_close()                                       */
+#include "dungeon_info.h"   /* our dep - Dungeon struct definition and shared memory/semaphore names */
+#include "dungeon_settings.h" /* our dep - constants like DUNGEON_SIGNAL, SEMAPHORE_SIGNAL, timings */
