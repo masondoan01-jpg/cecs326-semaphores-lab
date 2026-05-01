@@ -38,12 +38,14 @@ struct Dungeon *dungeon; /* allows us to do dungeon->enemy.health, global pointe
 sem_t *lever_one;        /* allows us to sem_wait(lever_one), global pointer to lever one semaphore        */
                          /* global so handle_semaphore_signal can call sem_wait() and sem_post() on it     */
 
-/* This function handles barbarian combat within the dungeon. It runs every combat round triggered by SIGUSR1*/
-void handler_dungeon_signal (int signum){
+/* This function handles barbarian combat within the dungeon. It runs every combat round triggered by SIGUSR1                             */
+/* dungeon says to go to shared memory, locate the barbarian struct and determine enemy health, find and copy into barbarian attack field */
+/* print statement that returns integer to ensure signal actually arrives and determines what values are written in shared memory         */
+void handle_dungeon_signal (int signum){
     dungeon->barbarian.attack = dungeon->enemy.health;
-    printf("this is a test to see our handler for dungeon signal working",dungeon->barbarian.attack);
+    printf("[Barbarian] Combat engaged! Enemy health %d copied to attack.\n", dungeon->barbarian.attack);
 }
 
 /* This function handles
-void handler_semaphore_signal (){
+void handle_semaphore_signal (int signum){
 }
