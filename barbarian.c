@@ -41,6 +41,7 @@ sem_t *lever_one;        /* allows us to sem_wait(lever_one), global pointer to 
 /* This function handles barbarian combat within the dungeon. It runs every combat round triggered by SIGUSR1*/
 void handler_dungeon_signal (int signum){
     dungeon-> barbarian.attack = dungeon-> enemy.health;
+    printf(
 }
 
 /* This function handles
