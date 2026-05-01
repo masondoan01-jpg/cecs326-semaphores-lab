@@ -39,7 +39,7 @@ sem_t *lever_one;        /* allows us to sem_wait(lever_one), global pointer to 
                          /* global so handle_semaphore_signal can call sem_wait() and sem_post() on it     */
 
 /* This function handles barbarian combat within the dungeon. It runs every combat round triggered by SIGUSR1*/
-handler_dungeon_signal (int signum){
+void handler_dungeon_signal (int signum){
     dungeon-> barbarian.attack = dungeon-> enemy.health;
 }
 
