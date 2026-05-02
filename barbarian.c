@@ -26,8 +26,7 @@
 #include <sys/mman.h>       /* shared memory access - enables mmap() and munmap()                  */
 #include <sys/stat.h>       /* permission mode constants that shm_open() relies on                 */
 #include <fcntl.h>          /* provides O_RDWR flag used in shm_open() for read/write access       */
-#include <semaphore.h>      /* provides sem_t, sem_open(), sem_wait(),                             */
-                            /*   sem_post(), and sem_close()                                       */
+#include <semaphore.h>      /* provides sem_t, sem_open(), sem_wait(),sem_post(), and sem_close()  */
 #include "dungeon_info.h"   /* our dep - Dungeon struct definition and shared memory/semaphore names */
 #include "dungeon_settings.h" /* our dep - constants like DUNGEON_SIGNAL, SEMAPHORE_SIGNAL, timings */
 
