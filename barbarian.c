@@ -48,4 +48,13 @@ void handle_dungeon_signal (int signum){
 
 /* This function handles
 void handle_semaphore_signal (int signum){
+    while loop {
+        check spoils[0]
+        check spoils[1]
+        check spoils[2]
+        check spoils[3]
+        if all are filled-> break out loop
+        else->check again
+    } 
+      
 }
