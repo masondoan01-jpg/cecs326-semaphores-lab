@@ -46,15 +46,16 @@ void handle_dungeon_signal (int signum){
     printf("[Barbarian] Combat engaged! Enemy health %d copied to attack.\n", dungeon->barbarian.attack);
 }
 
-/* This function handles
+/* This function handles how barbarian opens the treasure room via lever_one */
 void handle_semaphore_signal (int signum){
-    while loop {
-        check spoils[0]
-        check spoils[1]
-        check spoils[2]
-        check spoils[3]
-        if all are filled-> break out loop
-        else->check again
-    } 
-      
+    sem_wait(lever_one);
+    while (dungeon->running) {
+      if (dungeon->spoils[0] != '\0' &&
+          dungeon->spoils[1] != '\0' &&
+          dungeon->spoils[2] != '\0' &&
+          dungeon->spoils[3] != '\0') {
+          break;  /* all four characters have been found - exit loop */
+      }
+    usleep(
 }
+    sem_post(lever_one);
