@@ -48,6 +48,7 @@ void handle_dungeon_signal (int signum){
 /* This function handles how barbarian opens the treasure room via lever_one */
 void handle_semaphore_signal (int signum){
     sem_wait(lever_one);
+    printf("[Barbarian] Holding Lever 1! Waiting for Rogue to collect treasure.\n");
     while (dungeon->running) {
       if (dungeon->spoils[0] != '\0' &&
           dungeon->spoils[1] != '\0' &&
@@ -55,6 +56,26 @@ void handle_semaphore_signal (int signum){
           dungeon->spoils[3] != '\0') {
           break;  /* all four characters have been found - exit loop */
       }
-    usleep(
-}
+      usleep(10000);
+    }
     sem_post(lever_one);
+    printf("[Barbarian] Rogue Claimed The Treasure! Lever 1 Released!.\n");
+}
+
+int main() {
+
+    /*Connect to shared memory */
+    int shm_fd = shm_open(dungeon_shm_name, O_RDWR, 0666);
+    if (shm_fd == -1) {
+      perror("[Barbarian] shm_open failed!");
+      exit(1);
+    }
+    
+    dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ | PROT_WRITE, MAP_SHARED, shm_fd, 0);
+    if (dungeon == MAP_FAILED) {
+      perror("[Barbarian] mmap failed");
+      exit(1);
+    }
+
+    printf("[Barbarian] Connected to Shared Memory.\n");
+}
