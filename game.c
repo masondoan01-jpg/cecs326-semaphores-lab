@@ -31,3 +31,23 @@
 #include <semaphore.h>        /* provides sem_t, sem_open(), sem_wait(),sem_post(), and sem_close()    */
 #include "dungeon_info.h"     /* our dep - Dungeon struct definition and shared memory/semaphore names */
 #include "dungeon_settings.h" /* our dep - constants like DUNGEON_SIGNAL, SEMAPHORE_SIGNAL, timings    */
+
+int main (){
+  /* Create shared memory if not already created. Enable Read and Write */
+
+  int shm_fd = shm_open(dungeon_shm_name, O_CREAT | O_RDWR, 0666); 
+  if (shm_fd == -1) {
+      perror("[Game] shm_open failed")
+      exit(1);
+  }
+
+  /* ftruncate sets the size of shared memory to fit Dungeon Struct */
+  /* by default its size is 0 which will fail mmap */
+  if (ftruncate(shm_fd, sizeof(struct Dungeon))== -1 {
+      perror("[Game] ftruncate failed");
+      exit(1);
+  }
+
+  /* mmap maps shared memory into this process which allows me to use it as a pointer */
+  struct Dungeon *dungeon = mmap(
+  
