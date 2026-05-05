@@ -47,24 +47,34 @@ void handle_dungeon_signal (int signum){
 
 /* This function handles how barbarian opens the treasure room via lever_one */
 void handle_semaphore_signal (int signum){
+    /* 1 grab lever */
     sem_wait(lever_one);
     printf("[Barbarian] Holding Lever 1! Waiting for Rogue to collect treasure.\n");
+    
+    /* 2 Wait while Rogue collects the treasure */
+    /* While dungeon running is true, dungeon fills treasure with one character at a time. */
+    /* Rogue waits for the 4 characters, then copies treasure into spoils */
     while (dungeon->running) {
+      /* We check for slots individually since we cannot rely on null terminator. */
+      /* For example, strlen walks through char array one slot at a time until it reaches '\0' */
+      /* treasure and spoils are not null terminated. Dungeon fills exactly 4 characters and never adds '\0' at the end. */
+      /* Check for each slot manually */
       if (dungeon->spoils[0] != '\0' &&
           dungeon->spoils[1] != '\0' &&
           dungeon->spoils[2] != '\0' &&
           dungeon->spoils[3] != '\0') {
           break;  /* all four characters have been found - exit loop */
       }
-      usleep(10000);
+      usleep(10000); /* not done yet so sleep briefly and check again */
     }
+    /* 3 release lever */
     sem_post(lever_one);
     printf("[Barbarian] Rogue Claimed The Treasure! Lever 1 Released!.\n");
 }
 
 int main() {
 
-    /*Connect to shared memory */
+    /* 1 Connect to shared memory */
     int shm_fd = shm_open(dungeon_shm_name, O_RDWR, 0666);
     if (shm_fd == -1) {
         perror("[Barbarian] shm_open failed!");
@@ -78,10 +88,43 @@ int main() {
     }
     printf("[Barbarian] Connected to Shared Memory.\n");
 
+
+    /* 2 Open the semaphore(lever one) */
     lever_one = sem_open(dungeon_lever_one, 0);
     if (lever_one == SEM_FAILED) {
         perror("[Barbarian] sem_open failed");
         exit(1);
     }
-    printf("[Barbarian] Semaphore Launched Successfully.\n");
+    printf("[Barbarian] Lever One opened Successfully.\n");
+
+    /* 3 Register Signal Handlers */
+    /*Tells the OS which function to run when a certain signal arrives */
+    struct sigaction sa_dungeon;
+    sa_dungeon.sa_handler = handle_dungeon_signal;
+    sa_dungeon.sa_flags = SA_RESTART;
+    sigemptyset(&sa_dungeon.sa_mask);
+    sigaction(DUNGEON_SIGNAL, &sa_dungeon, NULL); 
+
+    struct sigaction sa_semaphore;
+    sa_semaphore.sa_handler = handle_semaphore_signal;
+    sa_semaphore.sa_flags = SA_RESTART;
+    sigemptyset(&sa_semaphore.sa_mask);
+    sigaction(SEMAPHORE_SIGNAL, &sa_semaphore, NULL);
+
+    printf("[Barbarian] Signal handlers registered. Ready for signals.\n");
+
+    
+    /* 4 Wait for signals to arrive */
+    /* dungeon->running so process exits when the dungeon tells it to */
+    /* usleep spares cpu usage so it doesnt infinitely use CPU (busy waiting) */
+    while(dungeon->running) {
+        usleep(10000);
+    }
+    /* 5 clean up and disconnect from all opened */
+    printf("[Barbarian] Dungeon Cleared. Cleaning up.\n");
+    munmap(dungeon, sizeof(struct Dungeon));
+    close(shm_fd);
+    sem_close(lever_one);
+   
+    return 0; /* 0 means it returned successfully */
 }
