@@ -52,22 +52,21 @@ int main (){
   }
   printf("[Game] Shared Memory created Successfully.\n");
 
-  /* 2. Create Semaphores (levers) for the treasure room          */
-  /* O_CREAT creates them fresh, initial value 1 means         */
-  /* sem_wait won't block immediately - lever starts available */
+  /* 2. Create Semaphores (levers) for the treasure room */
+  /* O_CREAT creates them fresh, initial value 1 means sem_wait won't block immediately - lever starts available */
   sem_t *lever_one = sem_open(dungeon_lever_one, O_CREAT, 0666, 1);
   if (lever_one == SEM_FAILED) {
       perror("[Game] sem_open lever_one failed");
       exit(1);
   }
-
+  /* Semaphore (lever) two creation */
   sem_t *lever_two = sem_open(dungeon_lever_two, O_CREAT, 0666, 1);
   if (lever_two == SEM_FAILED) {
       perror("[Game] sem_open lever_two failed");
       exit(1);
   }
 
-  printf("[Game] Semaphores created Sucessfully.\n");
+  printf("[Game] Semaphores created Successfully.\n");
 
   /* 3. Fork and exec the three character processes */
   /* fork() creates a copy of this process where exec() replaces it with the character executable in child process */
@@ -114,6 +113,30 @@ int main (){
   }
   printf("[Game] Launched Rogue PID %d\n", rogue_pid);
 
-  /* Briefly sleep to give the character processes enough time to start up */
-  /* connect to shared memory right before RunDungeon begins */
-  sleep(1) /* one second is enough time for all three processess to intialize */
+  /* 4. Briefly sleep to give the character processes enough time to start up    */
+  /* connect to shared memory right before RunDungeon begins                  */
+  sleep(1); /* one second is enough time for all three processes to intialize */
+
+  /* 5. Start the Dungeon which begins to pass PIDs to all three character processes */
+  /* The order is specific: Wizard, Rogue, Barbarian                                 */
+  /* This call blocks until the entire dungeon is finished intializing               */
+  RunDungeon(wizard_pid, rogue_pid, barbarian_pid);
+
+  /* 6. waitpid() */
+  waitpid(barbarian_pid, NULL, 0); /* Wait for Barbarian to finish */
+  waitpid(wizard_pid, NULL, 0); /* Wait for Wizard to Finish       */
+  waitpid(rogue_pid, NULL, 0); /* Wait for Rogue to finish         */
+
+  /* 7. clean up and disconnect from all opened       */
+  /* print first then close everything to avoid error */
+  printf("[Game] Dungeon Cleared. Cleaning up and exiting.\n");
+  sem_close(lever_one); /* disconnect from semaphore (lever) one  */
+  sem_close(lever_two); /* disconnect from semaphore (lever) two  */
+  munmap(dungeon, sizeof(struct Dungeon)); /* disconnect from shared memory  */
+  close(shm_fd);  /* close the file descriptor  */
+  shm_unlink(dungeon_shm_name);  /* delete shared memory from system */
+  sem_unlink(dungeon_lever_one); /* delete lever one from system */
+  sem_unlink(dungeon_lever_two); /* delete lever two from system */
+   
+   return 0; /* 0 means it returned successfully - no errors */
+}
