@@ -60,7 +60,7 @@ void handle_semaphore_signal (int signum){
       /* We check for slots individually since we cannot rely on null terminator.                                        */
       /* For example, strlen walks through char array one slot at a time until it reaches '\0'                           */
       /* treasure and spoils are not null terminated. Dungeon fills exactly 4 characters and never adds '\0' at the end. */
-      /* Check for each slot manually. != '\0' means "not empty" if a slot has '\0' it means dungeon not filled entirely */                                                                                   */
+      /* Check for each slot manually. != '\0' means "not empty" if a slot has '\0' it means dungeon not filled entirely */                                                                                  
       if (dungeon->spoils[0] != '\0' &&
           dungeon->spoils[1] != '\0' &&
           dungeon->spoils[2] != '\0' &&
