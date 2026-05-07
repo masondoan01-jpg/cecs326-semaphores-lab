@@ -108,12 +108,18 @@ void handle_semaphore_signal(int signum) {
     /* 3. Print confirmation %c prints a single character */
     printf("[Rogue] Treasure collected! Spoils: %c%c%c%c\n",
           dungeon->spoils[0], dungeon->spoils[1], 
-          dungeon->spoils[2], dungeon->spoils[3]); }
+          dungeon->spoils[2], dungeon->spoils[3]); 
+}   /* end handle_semaphore_signal */
 int main() {
 
     /* 1. Connect to shared memory */
-    int shm_fd =shm_open(,,);
+    int shm_fd =shm_open(dungeon_shm_name, O_RDWR, 0666);
     if (shm_fd == -1) {
+        perror("[Rogue] shm_open failed");
+        exit(1);
+    }
+    dungeon = mmap(NULL, sizeof(struct Dungeon), PROT_READ | PROT_WRITE, MAP_SHARED, shm_fd, 0);
+    if (dungeon == MAP_FAILED) {
         perror("[Rogue] mmap failed");
         exit(1);
     }
@@ -129,7 +135,14 @@ int main() {
     sa_dungeon.sa_handler = handle_dungeon_signal;
     sa_dungeon.sa_flags = SA_RESTART;
     sigemptyset(&sa_dungeon.sa_mask);
-    sigaction(SEMAPHORE_SIGNAL, &sa_dungeon, NULL);
+    sigaction(DUNGEON_SIGNAL, &sa_dungeon, NULL); 
+
+    struct sigaction sa_semaphore;
+    sa_semaphore.sa_handler = handle_semaphore_signal;
+    sa_semaphore.sa_flags = SA_RESTART;
+    sigemptyset(&sa_semaphore.sa_mask);
+    sigaction(SEMAPHORE_SIGNAL, &sa_semaphore, NULL);
+
 
     printf("[Rogue] Signal handlers registered. Ready for signals.\n");
 
@@ -138,7 +151,7 @@ int main() {
     /* usleep spares cpu usage so it doesnt infinitely use CPU (busy waiting) */
     while(dungeon->running) {
         usleep(10000); /* sleep 0.01 seconds, check again */
-    
+    }
     /* 4. Cleanup */
     printf("[Rogue] Dungeon Cleared. Cleaning up and exiting.\n");
     munmap(dungeon, sizeof(struct Dungeon)); /* opened using mmap. disconnect from shared memory  */
