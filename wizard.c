@@ -66,6 +66,7 @@ void decode_caesar(const char *src, char *dest) {
 } /* end decode_caesar */
 
 void handle_dungeon_signal(int signum) {
+    usleep(100000); /*brief sleep to let the dungeon finish writing barrier spell */
     printf("[Wizard] Signal received! Decoding barrier spell...\n");
     decode_caesar(dungeon->barrier.spell, dungeon->wizard.spell);
     printf("[Wizard] Spell decoded: %s\n", dungeon->wizard.spell);
