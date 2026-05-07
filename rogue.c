@@ -64,10 +64,11 @@ void handle_dungeon_signal(int signum) {
         /* calculate new midpoint and update guess */
         mid = (high + low) / 2.0f;
         /* write new guess into shared memory so dungeon can check it */
-        dungeon->rogue.pick = mid;
-        /* reset sentinel to 't' so I know when dungeon responds to this guess */
         dungeon->trap.direction = 't'; /* reset sentinel for next response */
         /* wait on tick before checking direction again */
+        dungeon->rogue.pick = mid;
+        /* reset sentinel to 't' so I know when dungeon responds to this guess */
+       
         usleep(TIME_BETWEEN_ROGUE_TICKS);
     }
     /* check why we exited the loop */
