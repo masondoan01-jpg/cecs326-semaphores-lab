@@ -56,7 +56,6 @@ void handle_semaphore_signal (int signum){
     /* 2. Wait while Rogue collects the treasure                                           */
     /* While dungeon running is true, dungeon fills treasure with one character at a time. */
     /* Rogue waits for the 4 characters, then copies treasure into spoils                  */
-    sleep(1);
     while (dungeon->running) {
       /* We check for slots individually since we cannot rely on null terminator.                                        */
       /* For example, strlen walks through char array one slot at a time until it reaches '\0'                           */
@@ -134,6 +133,7 @@ int main() {
     /* 4. Wait for signals to arrive                                          */
     /* dungeon->running so process exits when the dungeon tells it to         */
     /* usleep spares cpu usage so it doesnt infinitely use CPU (busy waiting) */
+    sleep(1);
     while(dungeon->running) {
         usleep(10000); /* sleep 0.01 seconds, check again */
     }
