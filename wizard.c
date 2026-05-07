@@ -156,6 +156,7 @@ int main() {
     /* 4. Wait for signals to arrive                                          */
     /* dungeon->running so process exits when the dungeon tells it to         */
     /* usleep spares cpu usage so it doesnt infinitely use CPU (busy waiting) */
+    sleep(1);
     while(dungeon->running) {
         usleep(10000); /* sleep 0.01 seconds, check again */
     }
